@@ -31,10 +31,11 @@ jobs:
           SEARCH_QUERY: "action"
         run: |
           python - << 'EOF'
-          import json
-          import os
           import asyncio
           import importlib
+          import json
+          import os
+          import sys
 
           output_dir = "catalog_out"
           os.makedirs(output_dir, exist_ok=True)
@@ -44,20 +45,38 @@ jobs:
 
           try:
               api_mod = importlib.import_module("api")
-              if hasattr(api_mod, "search"):
-                  fn = getattr(api_mod, "search")
-                  res = asyncio.run(fn(query)) if asyncio.iscoroutinefunction(fn) else fn(query)
-                  if isinstance(res, dict):
-                      items = res.get("items") or res.get("data") or res.get("results") or [res]
-                  elif isinstance(res, list):
-                      items = res
+              if not hasattr(api_mod, "search"):
+                  print("Error: 'api' module does not expose a 'search' function.")
+                  sys.exit(1)
+
+              fn = getattr(api_mod, "search")
+              res = asyncio.run(fn(query)) if asyncio.iscoroutinefunction(fn) else fn(query)
+
+              if isinstance(res, dict):
+                  if res.get("error") or res.get("detail"):
+                      print(f"Upstream API error: {res}")
+                      sys.exit(1)
+                  raw_items = res.get("items") or res.get("data") or res.get("results") or []
+                  if isinstance(raw_items, list):
+                      items = raw_items
+              elif isinstance(res, list):
+                  items = res
+              else:
+                  print(f"Unexpected response type: {type(res).__name__}")
+                  sys.exit(1)
+
           except Exception as exc:
-              items = [{"error": str(exc), "query": query}]
+              print(f"Failed to fetch catalog for '{query}': {exc}")
+              sys.exit(1)
+
+          if not items:
+              print(f"No items returned for query '{query}'. Skipping overwrite.")
+              sys.exit(1)
 
           payload = {
               "query": query,
               "count": len(items),
-              "items": items
+              "items": items,
           }
 
           part_path = os.path.join(output_dir, "catalog_part_1.json")
@@ -66,12 +85,12 @@ jobs:
 
           index_data = {
               "version": 1,
-              "parts": ["catalog_part_1.json"]
+              "parts": ["catalog_part_1.json"],
           }
           with open(os.path.join(output_dir, "index.json"), "w", encoding="utf-8") as f:
               json.dump(index_data, f, indent=2, ensure_ascii=False)
 
-          print("Saved catalog_out/index.json and catalog_out/catalog_part_1.json")
+          print(f"Saved {len(items)} items to {part_path} and updated index.json")
           EOF
 
       - name: Commit and push updated JSON
