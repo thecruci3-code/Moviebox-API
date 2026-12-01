@@ -1,0 +1,87 @@
+name: Fetch Moviebox Catalog
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-data:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Fetch and export catalog JSON
+        env:
+          SEARCH_QUERY: "action"
+        run: |
+          python - << 'EOF'
+          import json
+          import os
+          import asyncio
+          import importlib
+
+          output_dir = "catalog_out"
+          os.makedirs(output_dir, exist_ok=True)
+
+          query = os.environ.get("SEARCH_QUERY", "action")
+          items = []
+
+          try:
+              api_mod = importlib.import_module("api")
+              if hasattr(api_mod, "search"):
+                  fn = getattr(api_mod, "search")
+                  res = asyncio.run(fn(query)) if asyncio.iscoroutinefunction(fn) else fn(query)
+                  if isinstance(res, dict):
+                      items = res.get("items") or res.get("data") or res.get("results") or [res]
+                  elif isinstance(res, list):
+                      items = res
+          except Exception as exc:
+              items = [{"error": str(exc), "query": query}]
+
+          payload = {
+              "query": query,
+              "count": len(items),
+              "items": items
+          }
+
+          part_path = os.path.join(output_dir, "catalog_part_1.json")
+          with open(part_path, "w", encoding="utf-8") as f:
+              json.dump(payload, f, indent=2, ensure_ascii=False)
+
+          index_data = {
+              "version": 1,
+              "parts": ["catalog_part_1.json"]
+          }
+          with open(os.path.join(output_dir, "index.json"), "w", encoding="utf-8") as f:
+              json.dump(index_data, f, indent=2, ensure_ascii=False)
+
+          print("Saved catalog_out/index.json and catalog_out/catalog_part_1.json")
+          EOF
+
+      - name: Commit and push updated JSON
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add catalog_out/
+          if git diff --staged --quiet; then
+            echo "No catalog changes to commit"
+          else
+            git commit -m "Update Moviebox catalog JSON"
+            git push
+          fi
