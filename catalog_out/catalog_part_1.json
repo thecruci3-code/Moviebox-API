@@ -1,10 +1,70 @@
 {
-  "query": "action",
-  "count": 1,
+  "query": "sample",
+  "part": 1,
+  "count": 3,
   "items": [
     {
-      "error": "502: Failed to bootstrap MovieBox token",
-      "query": "action"
+      "id": "sample-movie-1",
+      "subject_id": "100001",
+      "title": "Big Buck Bunny (Sample)",
+      "category": "movies",
+      "genre": "Action",
+      "year": 2008,
+      "poster_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Big_buck_bunny_poster_big.jpg/800px-Big_buck_bunny_poster_big.jpg",
+      "stream_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+      "stream_type": "mp4",
+      "headers": {
+        "User-Agent": "Mozilla/5.0"
+      },
+      "audio_tracks": [
+        {
+          "language": "English",
+          "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+        }
+      ],
+      "subtitles": []
+    },
+    {
+      "id": "sample-movie-2",
+      "subject_id": "100002",
+      "title": "Elephant Dream (Sample)",
+      "category": "movies",
+      "genre": "Sci-Fi",
+      "year": 2006,
+      "poster_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Elephants_Dream_s5_both.jpg/800px-Elephants_Dream_s5_both.jpg",
+      "stream_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+      "stream_type": "mp4",
+      "headers": {
+        "User-Agent": "Mozilla/5.0"
+      },
+      "audio_tracks": [
+        {
+          "language": "English",
+          "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
+        }
+      ],
+      "subtitles": []
+    },
+    {
+      "id": "sample-series-1",
+      "subject_id": "100003",
+      "title": "Sintel Episode 1 (Sample)",
+      "category": "series",
+      "genre": "Adventure",
+      "year": 2010,
+      "poster_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Sintel_poster.jpg/800px-Sintel_poster.jpg",
+      "stream_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+      "stream_type": "mp4",
+      "headers": {
+        "User-Agent": "Mozilla/5.0"
+      },
+      "audio_tracks": [
+        {
+          "language": "English",
+          "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4"
+        }
+      ],
+      "subtitles": []
     }
   ]
 }
